@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Snake Neon Pro | By Dhananjay</title>
+    <style>
+        :root { 
+            --neon-green: #39ff14; 
+            --neon-blue: #00f3ff; 
+            --neon-pink: #ff00ff; 
+            --gold: #ffd700;
+        }
+        
+        body { 
+            margin: 0; background: #0a0a0c; 
+            display: flex; flex-direction: column; align-items: center; 
+            font-family: 'Segoe UI', Roboto, sans-serif; overflow: hidden;
+            background: radial-gradient(circle, #1a1a2e 0%, #0a0a0c 100%);
+            color: white;
+            touch-action: manipulation;
+        }
+
+        /* Fixed Header Section */
+        .header {
+            width: 100%; max-width: 400px; 
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px; box-sizing: border-box;
+        }
+
+        .dev-box {
+            border-left: 3px solid var(--neon-pink);
+            padding-left: 10px;
+            background: rgba(255, 0, 255, 0.05);
+            border-radius: 0 8px 8px 0;
+            text-align: left;
+        }
+        
+        .stats-box {
+            text-align: center;
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            padding: 5px 12px; border-radius: 8px;
+            background: rgba(0, 0, 0, 0.5);
+            min-width: 60px;
+        }
+
+        .label { font-size: 9px; color: var(--neon-blue); letter-spacing: 1px; display: block; margin-bottom: 2px; }
+        .value { font-size: 18px; font-weight: bold; color: var(--neon-green); text-shadow: 0 0 8px var(--neon-green); }
+
+        /* Game Board */
+        #game-container {
+            position: relative; margin-top: 5px;
+            border: 4px solid var(--neon-blue); border-radius: 15px;
+            box-shadow: 0 0 25px var(--neon-blue), inset 0 0 10px var(--neon-blue);
+        }
+        
+        canvas { display: block; border-radius: 10px; background: #000; }
+
+        /* Restart Menu Overlay */
+        #restart-menu {
+            display: none; position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%; background: rgba(0,0,0,0.85);
+            flex-direction: column; justify-content: center; align-items: center;
+            border-radius: 10px; z-index: 10;
+        }
+        
+        #restart-menu h2 { color: var(--neon-pink); text-shadow: 0 0 10px var(--neon-pink); margin-bottom: 5px; }
+
+        .btn-glitch {
+            padding: 12px 25px; cursor: pointer; background: transparent; 
+            color: white; border: 2px solid var(--neon-pink); border-radius: 5px;
+            font-weight: bold; text-transform: uppercase; transition: 0.3s;
+        }
+        .btn-glitch:hover { background: var(--neon-pink); box-shadow: 0 0 20px var(--neon-pink); }
+
+        /* Skin System */
+        #skin-system { margin-top: 15px; display: flex; gap: 10px; align-items: center; }
+        
+        .skin-btn {
+            width: 28px; height: 28px; border-radius: 50%; border: 2px solid white;
+            cursor: pointer; transition: 0.2s;
+        }
+        .skin-btn:active { transform: scale(0.9); }
+        .locked { filter: grayscale(1) brightness(0.4); cursor: not-allowed; border: 2px dashed #555; }
+
+        /* Joystick Controls */
+        #controls {
+            margin-top: 25px; position: relative;
+            width: 130px; height: 130px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid rgba(0, 243, 255, 0.2); border-radius: 50%;
+        }
+        
+        .joy-btn {
+            position: absolute; width: 45px; height: 45px;
+            background: rgba(0, 243, 255, 0.15); border: 1px solid var(--neon-blue); 
+            border-radius: 50%; color: white; font-size: 18px; cursor: pointer;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .joy-btn:active { background: var(--neon-pink); border-color: var(--neon-pink); box-shadow: 0 0 15px var(--neon-pink); }
+        
+        #up { top: -15px; left: 50%; transform: translateX(-50%); }
+        #down { bottom: -15px; left: 50%; transform: translateX(-50%); }
+        #left { left: -15px; top: 50%; transform: translateY(-50%); }
+        #right { right: -15px; top: 50%; transform: translateY(-50%); }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="dev-box">
+            <span class="label">DEVELOPER</span>
+            <span class="value" style="font-size: 14px; color: var(--neon-pink); text-shadow: 0 0 5px var(--neon-pink);">DHANANJAY</span>
+        </div>
+        <div class="stats-box">
+            <span class="label">SCORE</span>
+            <span class="value" id="scoreVal">0</span>
+        </div>
+        <div class="stats-box">
+            <span class="label">BEST</span>
+            <span class="value" id="hiScoreVal">0</span>
+        </div>
+    </div>
+
+    <div id="game-container">
+        <canvas id="snakeGame" width="360" height="360"></canvas>
+        
+        <div id="restart-menu">
+            <h2>GAME OVER</h2>
+            <p style="color: var(--neon-blue); font-size: 12px; margin-bottom: 20px;">Made by Dhananjay Shrivastava</p>
+            <button class="btn-glitch" onclick="location.reload()">Try Again</button>
+        </div>
+    </div>
+
+    <div id="skin-system">
+        <span style="font-size: 11px; color: #888;">SKINS:</span>
+        <div class="skin-btn" style="background: var(--neon-green);" onclick="setSkin('#39ff14')" title="Default"></div>
+        <div id="goldSkin" class="skin-btn locked" style="background: var(--gold);" onclick="setSkin('#ffd700')" title="Unlock at Lvl 5"></div>
+        <div id="rubySkin" class="skin-btn locked" style="background: #ff0033;" onclick="setSkin('#ff0033')" title="Unlock at Lvl 10"></div>
+    </div>
+
+    <div id="controls">
+        <button class="joy-btn" id="up" onclick="setDir('UP')">▲</button>
+        <button class="joy-btn" id="left" onclick="setDir('LEFT')">◀</button>
+        <button class="joy-btn" id="right" onclick="setDir('RIGHT')">▶</button>
+        <button class="joy-btn" id="down" onclick="setDir('DOWN')">▼</button>
+    </div>
+
+    <audio id="bgMusic" loop preload="auto">
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="eatSound" preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="deadSound" preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/2575/2575-preview.mp3" type="audio/mpeg">
+    </audio>
+
+    <script src="game.js"></script>
+</body>
+</html>
